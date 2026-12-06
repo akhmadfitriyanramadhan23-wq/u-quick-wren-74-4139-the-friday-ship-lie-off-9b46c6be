@@ -9,12 +9,14 @@ const text =
   "I already told the team it's live in standup, so technically the lie is committed — the code just has to catch up by Monday.\n";
 
 // Guard: the gate requires 1-140 characters, a single line, not only whitespace.
+// A carriage return would smuggle a second line past a newline-only check,
+// so reject it too — the entry must stay exactly one line.
 const body = text.replace(/\n$/, "");
 const codePoints = [...body].length;
 if (codePoints < 1 || codePoints > 140) {
   throw new Error(`entry must be 1-140 characters, got ${codePoints}`);
 }
-if (body.trim().length === 0 || body.includes("\n")) {
+if (body.trim().length === 0 || body.includes("\n") || body.includes("\r")) {
   throw new Error("entry must be a single non-empty line");
 }
 mkdirSync("/output", { recursive: true });
